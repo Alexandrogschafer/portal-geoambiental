@@ -14,7 +14,8 @@ Atualizar sempre que um dado for adicionado, reprocessado ou substituído.
 | `queimadas_AAAA.geojson` | Queimadas | MapBiomas (Coleção Fogo) | — | — | Um arquivo por ano |
 | `desmatamento_AAAA.geojson` | Desmatamento | MapBiomas (Alerta) | — | — | Um arquivo por ano |
 | `area_urbana.geojson` | Área Urbana | _(preencher)_ | — | — | |
-| `fauna_atropelada.json` | Animais Atropelada | Cadastro SEMMA / fiscalização | — | — | Nome do arquivo mantido (`fauna_atropelada.json`); label visível no site é "Animais Atropelada" |
+| `fauna_atropelada.geojson` | Fauna Atropelada | SEMMA — Alto Paraíso de Goiás, monitoramento de fauna atropelada | 2024-02-10 a 2026-07-18 | 2026-09-07 | 247 registros publicados, de 338 preenchidos na planilha de campo. A planilha de origem tem 360 linhas, mas as 22 últimas (indivíduos 339–360) trazem só o número sequencial, sem dado. Os 91 restantes estão em revisão pela SEMMA, a maioria por coordenada ausente ou em formato não convertível. Última data de registro: 18/07/2026. CRS EPSG:4326 (CRS84). Gerado por `scripts/gerar_geojson_fauna_atropelada.py` a partir da auditoria de `scripts/auditoria_fauna_atropelada.py`. 245 registros dentro do município e 2 no entorno imediato (até 5 km do limite), distinguidos pelo campo `situacao`. Campos de observador (automóvel, velocidade, pessoas, trajeto) omitidos de propósito: descrevem quem coletou, não o registro ambiental. **Ver "Ressalvas de leitura" abaixo** |
+| `fauna_atropelada.json` | Fauna Atropelada — série anual | SEMMA — Alto Paraíso de Goiás | 2024-02-10 a 2026-07-18 | 2026-09-07 | Contagem por ano dos mesmos 247 registros: 2024=4, 2025=168, 2026=75. Formato `[{ano, valor, fonte}]`, que é o esperado por `renderIndicatorChart()` em `js/charts.js`. **Ver "Ressalvas de leitura" abaixo** |
 | `licenciamento.json` | Licenças Emitidas (histórico anual) | SEMMA | — | — | |
 | `licenciamento_pontos.geojson` | Licenciamento Ambiental — pontos | SEMAD/SEMA-GO (licenciamento estadual) | — | — | Gerado por `scripts/process_licenciamento.py` a partir de `data/raw/licenc_aambiental_estadopt.geojson` |
 | `licenciamento_areas.geojson` | Licenciamento Ambiental — áreas | SEMAD/SEMA-GO (licenciamento estadual) | — | — | Gerado por `scripts/process_licenciamento.py` a partir de `data/raw/licenc_aambiental_estadoplg.geojson` |
@@ -29,6 +30,20 @@ Atualizar sempre que um dado for adicionado, reprocessado ou substituído.
 - Sempre que um dado vier do MapBiomas, manter o crédito "Fonte: MapBiomas" visível no card/indicador correspondente na UI.
 - Sempre que um dado vier do OpenStreetMap (licença ODbL), manter o crédito "© OpenStreetMap contributors" visível enquanto a camada estiver ativa — não é opcional, é exigência da licença.
 - Ao reprocessar uma camada (nova simplificação, correção de atributos etc.), atualizar a coluna "Última atualização no site" mesmo que a fonte original não tenha mudado.
+
+## Ressalvas de leitura
+
+- **Fauna Atropelada — a série anual não indica tendência.** Os totais por ano
+  (2024=4, 2025=168, 2026=75) refletem o período de coleta, não o número de
+  atropelamentos. O monitoramento começou em **dezembro de 2024**, o que explica
+  os 4 registros daquele ano, e **2026 está contabilizado apenas até 18/07**.
+  Comparar os anos como se fossem equivalentes sugere um aumento de
+  atropelamentos que os dados não sustentam. Essa ressalva é obrigatória em
+  qualquer gráfico, card ou texto que apresente a série — está visível na página
+  `mapas/fauna-atropelada.html` e deve acompanhar qualquer novo uso do dado.
+- A cobertura também não é total: 247 dos 338 registros preenchidos estão
+  publicados. Números do portal devem ser apresentados como "registros
+  publicados", nunca como o total de ocorrências no município.
 
 ## Removido do escopo
 
