@@ -26,10 +26,27 @@ const baseSatelite = L.tileLayer(
   }
 );
 
-const baseClaro = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-  attribution: '&copy; <a href="https://carto.com/">CARTO</a> &copy; OpenStreetMap contributors',
-  maxZoom: 19,
-});
+// O CARTO (basemaps.cartocdn.com/light_all) passou a exigir chave de API
+// e vinha renderizando os tiles com a marca d'água "API KEY REQUIRED".
+// Trocado pelo World Light Gray Canvas da Esri, que não exige chave e
+// cumpre o mesmo papel: cinza neutro, quase sem feições próprias, para
+// o dado temático saltar. Não usar o World Topo_Map no lugar — ele
+// desenha curvas de nível, hidrografia e estradas, que competem
+// visualmente com as camadas de Hidrografia e Sistema Viário do portal.
+//
+// maxNativeZoom: o serviço só tem tiles até o zoom 16 (do 17 em diante
+// devolve, no mundo todo, o mesmo placeholder "Map data not yet
+// available"). Com maxNativeZoom o Leaflet reamplia o tile do 16 em vez
+// de mostrar esse aviso, e maxZoom continua 19 para o mapa não travar o
+// zoom ao trocar de base.
+const baseClaro = L.tileLayer(
+  'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+  {
+    attribution: 'Tiles &copy; Esri — Esri, HERE, Garmin, &copy; OpenStreetMap contributors',
+    maxNativeZoom: 16,
+    maxZoom: 19,
+  }
+);
 
 const baseOSM = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
   attribution: '&copy; OpenStreetMap contributors',
