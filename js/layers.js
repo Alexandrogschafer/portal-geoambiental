@@ -28,6 +28,12 @@ const FIELD_LABELS = {
   area_ha: 'Área (ha)',
   name: 'Via',
   highway: 'Tipo de via',
+  classe: 'Grupo',
+  familia: 'Família',
+  especie: 'Espécie',
+  nome_popular: 'Nome popular',
+  idade: 'Idade',
+  destinacao: 'Destinação',
 };
 
 // Contorno branco grosso em volta de cada polígono/linha — sem isso, o
@@ -78,6 +84,20 @@ const LAYER_CONFIG = {
     type: 'polygon',
     style: { color: '#ffffff', weight: HALO_WEIGHT, fillColor: '#e63946', fillOpacity: 0.6 },
     popupFields: ['ANODETEC', 'AREAHA'],
+  },
+  fauna: {
+    file: 'fauna_atropelada.geojson',
+    type: 'point',
+    pointColor: '#d81e5b',
+    pointRadius: 5.5,
+    // Registro no entorno imediato (até 5 km do limite municipal) é
+    // desenhado vazado — mesma cor, sem preenchimento — para não ser
+    // lido como ocorrência dentro do município.
+    pointStyleFn: (props) =>
+      props.situacao === 'Entorno imediato'
+        ? { color: '#d81e5b', weight: 2, fillColor: '#ffffff', fillOpacity: 1 }
+        : {},
+    popupFields: ['nome_popular', 'especie', 'classe', 'familia', 'idade', 'destinacao'],
   },
   urbana: {
     file: 'area_urbana.geojson',
@@ -141,6 +161,24 @@ function buildPopup(props, fields) {
   return `<table style="font-size:12.5px;">${rows}</table>`;
 }
 
+/**
+ * Estilo padrão de um ponto: preenchimento na cor da camada e contorno
+ * branco fino — mesmo princípio do HALO_WEIGHT dos polígonos, para não
+ * sumir sobre a imagem de satélite. Uma camada que precise variar o
+ * estilo por feição declara pointStyleFn(props), que devolve só o que
+ * sobrescrever; camadas sem ela seguem exatamente como antes.
+ */
+function pointStyle(config, props) {
+  const base = {
+    radius: config.pointRadius || 5,
+    color: '#fff',
+    weight: 1.5,
+    fillColor: config.pointColor,
+    fillOpacity: 0.9,
+  };
+  return config.pointStyleFn ? { ...base, ...config.pointStyleFn(props || {}) } : base;
+}
+
 function addConfiguredLayer(key, geojson, group) {
   const config = LAYER_CONFIG[key];
   const onEachFeature = (feature, layer) => {
@@ -150,9 +188,7 @@ function addConfiguredLayer(key, geojson, group) {
   if (config.type === 'point') {
     L.geoJSON(geojson, {
       pointToLayer: (feature, latlng) =>
-        L.circleMarker(latlng, {
-          radius: config.pointRadius || 5, color: '#fff', weight: 1.5, fillColor: config.pointColor, fillOpacity: 0.9,
-        }),
+        L.circleMarker(latlng, pointStyle(config, feature.properties)),
       onEachFeature,
     }).addTo(group);
   } else {
@@ -221,6 +257,13 @@ function bindLayerToggle(checkboxId, groupKey) {
  * ao próprio contorno municipal.
  */
 async function initIndividualMapPage(keys) {
+  // Páginas que gerenciam o próprio enquadramento (ex.: Fauna
+  // Atropelada, que carrega e filtra os pontos em js/fauna-atropelada.js)
+  // declaram data-auto-fit="false" no <body>. Sem isso as duas cargas
+  // assíncronas disputariam o fitBounds e venceria a que terminasse por
+  // último — qual delas varia com o tamanho de cada arquivo.
+  const autoFit = document.body.dataset.autoFit !== 'false';
+
   const [limite, ...geojsons] = await Promise.all([
     fetchGeoJSON('limite_municipal.geojson'),
     ...keys.map((key) => fetchLayerData(key)),
@@ -230,7 +273,7 @@ async function initIndividualMapPage(keys) {
   layerGroups.limite.addTo(map);
 
   if (!keys.length) {
-    if (limite) {
+    if (limite && autoFit) {
       const bounds = L.geoJSON(limite).getBounds();
       if (bounds.isValid()) map.fitBounds(bounds, { padding: [30, 30] });
     }
@@ -254,7 +297,7 @@ async function initIndividualMapPage(keys) {
   if (!bounds.isValid() && limite) {
     bounds = L.geoJSON(limite).getBounds();
   }
-  if (bounds.isValid()) map.fitBounds(bounds, { padding: [30, 30] });
+  if (autoFit && bounds.isValid()) map.fitBounds(bounds, { padding: [30, 30] });
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -268,6 +311,7 @@ document.addEventListener('DOMContentLoaded', () => {
     bindLayerToggle('layer-apps', 'apps');
     bindLayerToggle('layer-queimadas', 'queimadas');
     bindLayerToggle('layer-desmatamento', 'desmatamento');
+    bindLayerToggle('layer-fauna', 'fauna');
     bindLayerToggle('layer-urbana', 'urbana');
     bindLayerToggle('layer-viario', 'viario');
   } else if (document.getElementById('map')) {

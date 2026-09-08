@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Animais Atropelada — Portal Geoambiental (SEMMA)</title>
-<meta name="description" content="Mapa de registros de animais atropelados em Alto Paraíso de Goiás - GO.">
+<title>Fauna Atropelada — Portal Geoambiental (SEMMA)</title>
+<meta name="description" content="Mapa dos registros de fauna atropelada em Alto Paraíso de Goiás - GO, levantados pela fiscalização da SEMMA.">
 
 <!-- Fontes -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,7 +19,10 @@
 
 <link rel="stylesheet" href="../css/style.css">
 </head>
-<body data-page="fauna-atropelada" data-title="Animais Atropelada" data-tagline="Registros de animais silvestres atropelados no município">
+<!-- Sem data-layer-key: os pontos são carregados e filtrados por
+     js/fauna-atropelada.js, não pelo initIndividualMapPage() genérico.
+     data-auto-fit="false" cede o enquadramento a esse script. -->
+<body data-page="fauna-atropelada" data-auto-fit="false" data-title="Fauna Atropelada" data-tagline="Registros de animais silvestres atropelados no município">
 
 <div class="app-shell">
 
@@ -31,36 +34,87 @@
 
     <div class="topbar" data-partial="topbar"></div>
 
-    <!-- Aviso -->
-    <div class="hero" style="grid-template-columns: 1fr; margin-bottom:20px;">
-      <div class="hero-text">
-        <h2><i class="fa-solid fa-triangle-exclamation" style="color: var(--soil);"></i> Dados em processamento</h2>
-        <p>
-          A camada de pontos de animais atropelados ainda não foi convertida para o mapa —
-          por enquanto, veja abaixo o resumo por ano já disponível. O mapa interativo com
-          a localização dos registros será publicado assim que os dados forem processados.
-        </p>
-      </div>
-    </div>
+    <p class="fauna-intro">
+      Registros de animais silvestres atropelados nas rodovias e estradas vicinais do
+      município, levantados pela equipe de fiscalização da SEMMA. Cada ponto marca o
+      local de uma ocorrência. Use os filtros para ver um grupo taxonômico ou um ano
+      específico.
+    </p>
 
     <!-- Mapa -->
-    <div class="map-section-title"><i class="fa-solid fa-map-location-dot"></i> MAPA DE ANIMAIS ATROPELADA</div>
+    <div class="map-section-title"><i class="fa-solid fa-paw"></i> MAPA DE FAUNA ATROPELADA</div>
 
     <div class="content-grid">
 
       <div class="map-card">
+        <div class="fauna-filtros">
+          <div class="grupo" id="filtro-classe">
+            <span class="grupo-nome">Grupo</span>
+          </div>
+          <div class="grupo" id="filtro-ano">
+            <span class="grupo-nome">Ano</span>
+          </div>
+        </div>
         <div id="map"></div>
       </div>
 
       <aside class="indicators">
+
         <div class="indicator-card">
-          <div class="icon bg-soil"><i class="fa-solid fa-paw"></i></div>
+          <div class="icon bg-fauna"><i class="fa-solid fa-paw"></i></div>
           <div>
-            <div class="value">312</div>
-            <div class="label">Animais Atropelada (2024-2026)</div>
-            <div class="meta">Fonte: Cadastro SEMMA / fiscalização</div>
+            <div class="value">247</div>
+            <div class="label">Fauna Atropelada (2024-2026)</div>
+            <div class="meta">registros publicados</div>
           </div>
         </div>
+
+        <!-- Aviso visível se o GeoJSON não carregar: fetchGeoJSON() falha
+             só com um log no console (ver CLAUDE.md). -->
+        <div class="fauna-aviso" id="aviso-carga" hidden>
+          <strong>Camada indisponível.</strong> Não foi possível carregar
+          <code>data/processed/fauna_atropelada.geojson</code>. O mapa mostra apenas o
+          contorno municipal.
+        </div>
+
+        <div class="fauna-card">
+          <div class="dupla">
+            <div>
+              <div class="numero" id="n-registros">—</div>
+              <div class="numero-rot">registros no mapa</div>
+            </div>
+            <div>
+              <div class="numero" id="n-especies">—</div>
+              <div class="numero-rot">espécies</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fauna-card">
+          <h2>Registros por grupo</h2>
+          <div id="grafico-classe"></div>
+          <div class="legenda" style="margin-top:12px"><i></i> Registro no município</div>
+          <div class="legenda" style="margin-top:6px"><i class="vazado"></i> Registro no entorno imediato</div>
+        </div>
+
+        <div class="fauna-card">
+          <h2>Espécies mais atingidas</h2>
+          <div id="grafico-especie"></div>
+        </div>
+
+        <div class="fauna-aviso">
+          <strong>Como ler estes dados.</strong> O mapa mostra 247 dos 338 registros
+          preenchidos na planilha de campo; os demais estão em revisão pela equipe da
+          SEMMA, a maioria por coordenada ausente. A diferença entre os anos reflete o
+          período de coleta, não o número de atropelamentos: o monitoramento começou em
+          dezembro de 2024 e 2026 está contabilizado até 18 de julho. A série anual,
+          portanto, <strong>não indica tendência</strong>.
+        </div>
+
+        <div class="fauna-card">
+          <p class="fonte" id="creditos"></p>
+        </div>
+
       </aside>
 
     </div>
@@ -105,7 +159,7 @@
 </div>
 
 <div class="bottom-bar">
-  <span><i class="fa-solid fa-circle-info"></i> Fonte: Cadastro SEMMA / fiscalização. Camada de pontos em processamento.</span>
+  <span><i class="fa-solid fa-circle-info"></i> Fonte: SEMMA – Alto Paraíso de Goiás, monitoramento de fauna atropelada. Ver data/processed/FONTES.md.</span>
   <span>© 2026 SEMMA – Alto Paraíso de Goiás</span>
 </div>
 
@@ -120,6 +174,7 @@
 </script>
 <script src="../js/map-core.js"></script>
 <script src="../js/layers.js"></script>
+<script src="../js/fauna-atropelada.js"></script>
 <script src="../js/partials.js"></script>
 </body>
 </html>
