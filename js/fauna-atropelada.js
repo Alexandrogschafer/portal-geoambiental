@@ -21,6 +21,7 @@ let faunaFiltroClasse = 'todos';
 let faunaFiltroAno = 'todos';
 
 const dataBR = (iso) => iso.split('-').reverse().join('/');
+const kmBR = (km) => Number(km).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
 
 function faunaPopup(p) {
   const linhas = [
@@ -37,8 +38,8 @@ function faunaPopup(p) {
     ${linhas.map(([rotulo, valor]) =>
       `<span class="pop-linha"><span class="pop-rot">${rotulo}</span><span>${valor}</span></span>`
     ).join('')}
-    ${p.situacao === 'Entorno imediato'
-      ? '<span class="pop-nota">Registro no entorno imediato do município, a menos de 5 km do limite.</span>'
+    ${p.situacao === 'Fora do município'
+      ? `<span class="pop-nota">Registro em ${p.municipio}, a ${kmBR(p.dist_limite_km)} km do limite de Alto Paraíso</span>`
       : ''}`;
 }
 
@@ -116,7 +117,7 @@ function faunaIniciar(geojson) {
   faunaDesenhar();
 
   // Enquadra uma única vez, na extensão completa dos registros — inclui
-  // os do entorno imediato, que ficariam fora se o fit fosse pelo
+  // os de municípios vizinhos, que ficariam fora se o fit fosse pelo
   // limite municipal. Os filtros não reenquadram: mudar de grupo ou de
   // ano sem tirar o mapa do lugar deixa a comparação visual honesta.
   const bounds = L.geoJSON(geojson).getBounds();

@@ -14,8 +14,8 @@ Atualizar sempre que um dado for adicionado, reprocessado ou substituído.
 | `queimadas_AAAA.geojson` | Queimadas | MapBiomas (Coleção Fogo) | — | — | Um arquivo por ano |
 | `desmatamento_AAAA.geojson` | Desmatamento | MapBiomas (Alerta) | — | — | Um arquivo por ano |
 | `area_urbana.geojson` | Área Urbana | _(preencher)_ | — | — | |
-| `fauna_atropelada.geojson` | Fauna Atropelada | SEMMA — Alto Paraíso de Goiás, monitoramento de fauna atropelada | 2024-02-10 a 2026-11-22 | 2026-12-22 | 284 registros publicados, de 388 preenchidos na planilha de campo; os 104 restantes estão em revisão pela SEMMA. Última data de registro: 22/11/2026. CRS EPSG:4326 (CRS84). Copiado do repositório de análise (`alto_paraiso_fauna_atropelada/dados/processado/`); a versão anterior (247 registros, até 18/07/2026) foi gerada por `scripts/gerar_geojson_fauna_atropelada.py`. **Campo `situacao` não confiável:** marca 282 registros como "Dentro do município" e 2 como "Entorno imediato", mas a verificação contra `limite_municipal.geojson` (2026-12-22) põe 30 pontos fora do limite, de 0,2 a 21 km: 28 rotulados "Dentro do município" e os 2 do "Entorno imediato" (18 e 21 km, não "até 5 km"). Por município: Cavalcante 14, São João d'Aliança 9, Teresina de Goiás 4, Colinas do Sul 2, Flores de Goiás 1. 27 desses 30 já estavam na versão de 247. Nenhum registro foi removido; como sinalizá-los no site está em decisão. Campos de observador (automóvel, velocidade, pessoas, trajeto) omitidos de propósito: descrevem quem coletou, não o registro ambiental. **Ver "Ressalvas de leitura" abaixo** |
-| `fauna_atropelada.json` | Fauna Atropelada — série anual | SEMMA — Alto Paraíso de Goiás | 2024-02-10 a 2026-11-22 | 2026-12-22 | Contagem por ano dos mesmos 284 registros: 2024=4, 2025=168, 2026=112. Formato `[{ano, valor, fonte}]`, que é o esperado por `renderIndicatorChart()` em `js/charts.js`. **Ver "Ressalvas de leitura" abaixo** |
+| `fauna_atropelada.geojson` | Fauna Atropelada | SEMMA — Alto Paraíso de Goiás, monitoramento de fauna atropelada | 2024-02-10 a 2026-11-22 | 2026-12-22 | 310 registros publicados, de 388 preenchidos na planilha de campo: 254 em Alto Paraíso de Goiás e 56 em municípios vizinhos (Água Fria de Goiás 15, Cavalcante 14, São João d'Aliança 10, Planaltina 9, Teresina de Goiás 4, Colinas do Sul 2, Formosa 1, Flores de Goiás 1). Os 78 restantes estão em revisão pela SEMMA. Última data de registro: 22/11/2026. CRS EPSG:4326 (CRS84). Campos `municipio` (todas as feições), `situacao` ("Dentro do município" ou "Fora do município") e `dist_limite_km` (só nas de fora), classificados por ponto-em-polígono contra `limite_municipal.geojson`. **As versões anteriores calculavam `situacao` contra um retângulo aproximado, não contra o limite, e por isso rotulavam pontos errado:** a de 247 registros (a que estava no ar) e a de 284 (commit `59473eb`, nunca publicada) marcavam como "Dentro do município" pontos de municípios vizinhos (28 na de 284) e como "Entorno imediato", "a menos de 5 km", os ids 316 e 317, que ficam em São João d'Aliança, a 21,1 e 18,5 km do limite. O valor "Entorno imediato" deixou de existir. Esta versão também inclui 26 registros com data, espécie e posição válidas que antes tinham sido excluídos só por estarem longe do município. Campos de observador (automóvel, velocidade, pessoas, trajeto) omitidos de propósito: descrevem quem coletou, não o registro ambiental. **Ver "Ressalvas de leitura" abaixo** |
+| `fauna_atropelada.json` | Fauna Atropelada — série anual | SEMMA — Alto Paraíso de Goiás | 2024-02-10 a 2026-11-22 | 2026-12-22 | Contagem por ano dos mesmos 310 registros, incluídos os 56 de municípios vizinhos: 2024=4, 2025=177, 2026=129. Formato `[{ano, valor, fonte}]`, que é o esperado por `renderIndicatorChart()` em `js/charts.js`. **Ver "Ressalvas de leitura" abaixo** |
 | `licenciamento.json` | Licenças Emitidas (histórico anual) | SEMMA | — | — | |
 | `licenciamento_pontos.geojson` | Licenciamento Ambiental — pontos | SEMAD/SEMA-GO (licenciamento estadual) | — | — | Gerado por `scripts/process_licenciamento.py` a partir de `data/raw/licenc_aambiental_estadopt.geojson` |
 | `licenciamento_areas.geojson` | Licenciamento Ambiental — áreas | SEMAD/SEMA-GO (licenciamento estadual) | — | — | Gerado por `scripts/process_licenciamento.py` a partir de `data/raw/licenc_aambiental_estadoplg.geojson` |
@@ -34,15 +34,15 @@ Atualizar sempre que um dado for adicionado, reprocessado ou substituído.
 ## Ressalvas de leitura
 
 - **Fauna Atropelada — a série anual não indica tendência.** Os totais por ano
-  (2024=4, 2025=168, 2026=112) refletem o período de coleta, não o número de
+  (2024=4, 2025=177, 2026=129) refletem o período de coleta, não o número de
   atropelamentos. O monitoramento começou em **dezembro de 2024**, o que explica
   os 4 registros daquele ano, e **2026 está contabilizado apenas até 22/11**.
   Comparar os anos como se fossem equivalentes sugere um aumento de
   atropelamentos que os dados não sustentam. Essa ressalva é obrigatória em
   qualquer gráfico, card ou texto que apresente a série — está visível na página
   `mapas/fauna-atropelada.html` e deve acompanhar qualquer novo uso do dado.
-- A cobertura também não é total: 284 dos 388 registros preenchidos estão
-  publicados. Números do portal devem ser apresentados como "registros
+- A cobertura também não é total: 310 dos 388 registros preenchidos estão
+  publicados, 254 deles em Alto Paraíso e 56 em municípios vizinhos. Números do portal devem ser apresentados como "registros
   publicados", nunca como o total de ocorrências no município.
 
 ## Removido do escopo

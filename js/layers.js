@@ -34,6 +34,7 @@ const FIELD_LABELS = {
   nome_popular: 'Nome popular',
   idade: 'Idade',
   destinacao: 'Destinação',
+  municipio: 'Município',
 };
 
 // Contorno branco grosso em volta de cada polígono/linha — sem isso, o
@@ -90,14 +91,15 @@ const LAYER_CONFIG = {
     type: 'point',
     pointColor: '#d81e5b',
     pointRadius: 5.5,
-    // Registro no entorno imediato (até 5 km do limite municipal) é
-    // desenhado vazado — mesma cor, sem preenchimento — para não ser
-    // lido como ocorrência dentro do município.
+    // Registro em município vizinho (situacao 'Fora do município',
+    // classificado por ponto-em-polígono contra o limite municipal) é
+    // desenhado vazado — fill branco, contorno na cor da camada — para
+    // não ser lido como ocorrência em Alto Paraíso.
     pointStyleFn: (props) =>
-      props.situacao === 'Entorno imediato'
+      props.situacao === 'Fora do município'
         ? { color: '#d81e5b', weight: 2, fillColor: '#ffffff', fillOpacity: 1 }
         : {},
-    popupFields: ['nome_popular', 'especie', 'classe', 'familia', 'idade', 'destinacao'],
+    popupFields: ['nome_popular', 'especie', 'classe', 'familia', 'idade', 'destinacao', 'municipio'],
   },
   urbana: {
     file: 'area_urbana.geojson',

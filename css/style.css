@@ -531,7 +531,7 @@ a { color: inherit; }
 .barra-fill { height: 100%; background: var(--fauna); border-radius: 4px; }
 .barra-val { width: 28px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
 
-/* Legenda: ponto cheio = dentro do município, vazado = entorno imediato */
+/* Legenda: ponto cheio = dentro do município, vazado = município vizinho */
 .legenda { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-400); }
 .legenda i {
   width: 12px;
