@@ -211,11 +211,16 @@ async function initLayers() {
     if (geojsons[i]) addConfiguredLayer(key, geojsons[i], layerGroups[key]);
   });
 
-  // Camadas visíveis por padrão (conforme protótipo): limite, hidrografia, nascentes, UCs
+  // Camadas que abrem ligadas no mapa geral: limite, viário e fauna. Os
+  // checkboxes com `checked` em index.html precisam ser exatamente estes
+  // três, senão painel e mapa discordam. A ordem importa: o Leaflet
+  // desenha na ordem de adição, e os pontos de fauna ficam por cima das
+  // estradas. O viário abre ligado, então o crédito ODbL do OSM entra
+  // aqui também — bindLayerToggle() só o adiciona quando o usuário clica.
   layerGroups.limite.addTo(map);
-  layerGroups.hidrografia.addTo(map);
-  layerGroups.nascentes.addTo(map);
-  layerGroups.ucs.addTo(map);
+  layerGroups.viario.addTo(map);
+  map.attributionControl.addAttribution(OSM_ATTRIBUTION);
+  layerGroups.fauna.addTo(map);
 
   // Ajusta o zoom ao limite municipal, se disponível
   const limite = geojsons[keys.indexOf('limite')];
@@ -241,6 +246,11 @@ function bindLayerToggle(checkboxId, groupKey) {
     if (el.checked) {
       layerGroups[groupKey].addTo(map);
       if (groupKey === 'viario') map.attributionControl.addAttribution(OSM_ATTRIBUTION);
+      // Quem é adicionado por último é desenhado por cima: religar o
+      // viário (ou qualquer polígono) cobriria os pontos de fauna.
+      if (groupKey !== 'fauna' && map.hasLayer(layerGroups.fauna)) {
+        layerGroups.fauna.eachLayer((l) => l.bringToFront && l.bringToFront());
+      }
     } else {
       map.removeLayer(layerGroups[groupKey]);
       if (groupKey === 'viario') map.attributionControl.removeAttribution(OSM_ATTRIBUTION);
