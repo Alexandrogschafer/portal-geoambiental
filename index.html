@@ -61,18 +61,26 @@
       <div class="map-card" style="position:relative;">
         <div id="map"></div>
 
-        <div class="layers-panel">
-          <h4><i class="fa-solid fa-layer-group"></i> Camadas</h4>
-          <label><input type="checkbox" id="layer-limite" checked> Limite Municipal</label>
-          <label><input type="checkbox" id="layer-hidrografia"> Hidrografia</label>
-          <label><input type="checkbox" id="layer-nascentes"> Nascentes</label>
-          <label><input type="checkbox" id="layer-ucs"> Unidades de Conservação</label>
-          <label><input type="checkbox" id="layer-apps"> APPs</label>
-          <label><input type="checkbox" id="layer-queimadas"> Queimadas (MapBiomas)</label>
-          <label><input type="checkbox" id="layer-desmatamento"> Desmatamento (MapBiomas)</label>
-          <label><input type="checkbox" id="layer-fauna" checked> Fauna Atropelada</label>
-          <label><input type="checkbox" id="layer-urbana"> Área Urbana</label>
-          <label><input type="checkbox" id="layer-viario" checked> Sistema Viário</label>
+        <div class="layers-panel layers-panel--collapsible">
+          <button type="button" class="layers-toggle" aria-expanded="false"
+                  aria-controls="layers-list">
+            <i class="fa-solid fa-layer-group"></i>
+            <span>Camadas</span>
+            <span class="layers-count"></span>
+            <i class="fa-solid fa-chevron-down layers-chevron"></i>
+          </button>
+          <div class="layers-list" id="layers-list">
+            <label><input type="checkbox" id="layer-limite" checked> Limite Municipal</label>
+            <label><input type="checkbox" id="layer-hidrografia"> Hidrografia</label>
+            <label><input type="checkbox" id="layer-nascentes"> Nascentes</label>
+            <label><input type="checkbox" id="layer-ucs"> Unidades de Conservação</label>
+            <label><input type="checkbox" id="layer-apps"> APPs</label>
+            <label><input type="checkbox" id="layer-queimadas"> Queimadas (MapBiomas)</label>
+            <label><input type="checkbox" id="layer-desmatamento"> Desmatamento (MapBiomas)</label>
+            <label><input type="checkbox" id="layer-fauna" checked> Fauna Atropelada</label>
+            <label><input type="checkbox" id="layer-urbana"> Área Urbana</label>
+            <label><input type="checkbox" id="layer-viario" checked> Sistema Viário</label>
+          </div>
         </div>
       </div>
 
